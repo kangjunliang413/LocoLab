@@ -129,8 +129,7 @@ class UniformVelocityCommand(CommandTerm):
     """
 
     def _update_metrics(self):
-        self._metrics_update_counter = (self._metrics_update_counter + 1) % self.cfg.metrics_update_interval
-        if self._metrics_update_counter != 0:
+        if not self.cfg.compute_command_metrics_every_step:
             return
 
         velocity_target = self.vel_command_b[:, :2]
@@ -150,13 +149,29 @@ class UniformVelocityCommand(CommandTerm):
             alpha=self._metrics_update_scale,
         )
 
+    # def compute_command_metrics(self):
+    #     """Return a metric compute fuctiuon, used in Z-RL."""
+    #     def compute() -> dict[str, torch.Tensor]:
+    #         command = self.vel_command_b
+    #         data = self.robot.data
+    #         return {
+    #             "error_vel_xy": torch.norm(command[:, :2] - data.root_lin_vel_b.torch[:, :2], dim=-1).mean(),
+    #             "error_vel_yaw": torch.abs(command[:, 2] - data.root_ang_vel_b.torch[:, 2]).mean(),
+    #         }
+    #     return compute
     def compute_command_metrics(self):
-        """Return a metric compute fuctiuon, used in Z-RL."""
+        """Return a metric compute function, used in Z-RL."""
         def compute() -> dict[str, torch.Tensor]:
             command = self.vel_command_b
+            velocity_target = command[:, :2]
+            if self.cfg.metrics_force_event_name is not None:
+                force_term = self._env.event_manager.get_term_cfg(self.cfg.metrics_force_event_name).func
+                velocity_target = (
+                    velocity_target + self.cfg.metrics_force_offset_gain * force_term.applied_external_force_b[:, :2]
+                )
             data = self.robot.data
             return {
-                "error_vel_xy": torch.norm(command[:, :2] - data.root_lin_vel_b.torch[:, :2], dim=-1).mean(),
+                "error_vel_xy": torch.norm(velocity_target - data.root_lin_vel_b.torch[:, :2], dim=-1).mean(),
                 "error_vel_yaw": torch.abs(command[:, 2] - data.root_ang_vel_b.torch[:, 2]).mean(),
             }
         return compute

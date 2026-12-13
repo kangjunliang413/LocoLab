@@ -42,7 +42,6 @@ class LocomotionPhysicsCfg(PresetCfg):
             integrator="implicitfast",  # "implicitfast" is recommended in mjlab
             ls_iterations=50,
             ccd_iterations=35,
-            ls_parallel=True,
             # Be careful!! 
             # Mujoco contact uses convex hull for contact detection, which is not suitable for rough terrain tasks
             use_mujoco_contacts=False,  # whether to use MuJoCo's internal contact solver
