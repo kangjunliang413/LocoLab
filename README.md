@@ -53,7 +53,7 @@ cd <path-to-locolab>
 bash install.sh <path-to-isaaclab> <path-to-z_rl>
 
 # Fetch the robot assets required by the task.
-python -m locolab.assets.robots fetch g1  # other robots: go2, b2, as2
+python -m locolab.assets.robots fetch g1  # other robots: go2, go2w, b2, as2
 
 # Verify backend imports and task registration.
 python -c "import ovphysx.types, z_rl, z_rl_loco_lab, locolab; print('Imports OK')"

@@ -61,14 +61,14 @@ def fetch(robot: str, archive: Path | None = None) -> None:
                     raise SystemExit(f"Could not read robot archive {archive}: {exc.strerror}") from exc
                 with stream:
                     if hashlib.file_digest(stream, "sha256").hexdigest() != SHA256[robot]:
-                        raise SystemExit(f"SHA-256 mismatch for {archive}. Expected {RELEASE}/{robot}.tar.gz.")
+                        raise SystemExit(f"SHA-256 mismatch for {archive}. Expected {SHA256[robot]}.")
                     stream.seek(0)
                     with tarfile.open(fileobj=stream, mode="r:gz") as bundle:
                         bundle.extractall(source, filter="data")
                 source.rename(directory)
 
         # Import the training configuration so preparation uses exactly its conversion flags.
-        model = "Go2" if robot == "go2" else robot.upper()
+        model = {"go2": "Go2", "go2w": "Go2W"}.get(robot, robot.upper())
         cfg = import_module(f"locolab.assets.robots.unitree.{model}.{robot}")
         if robot == "g1":
             for base in ("pelvis", "torso"):
